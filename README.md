@@ -2,7 +2,7 @@
 
 An interactive web app that helps you pick an anime based on your mood, and shows what the data says about which genres are biggest and best rated. Built with Python, pandas, Plotly, and Streamlit.
 
-**Live app:** [add your link after deploying]
+**Live app:** https://anime-explorer-by-mood.streamlit.app/
 
 ## The question
 
