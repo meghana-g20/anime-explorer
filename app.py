@@ -5,7 +5,7 @@ import plotly.express as px
 import requests
 import streamlit as st
 
-st.set_page_config(page_title="What Should I Watch Tonight?", page_icon="🌸", layout="wide")
+st.set_page_config(page_title="What Should I Watch Tonight?", page_icon="🌸", layout="wide", initial_sidebar_state="expanded")
 
 # Shows that started airing before this year are left out of the whole app
 MIN_YEAR = 1960
@@ -21,6 +21,9 @@ SEQUEL_WORDS = (
 )
 SEQUEL_NUMERALS = r"\s(?:II|III|IV)$"
 EXTRA_WORDS = r"\b(?:ova|specials?|recaps?|summary)\b"
+
+# Charts: no drag-to-zoom (it blocks scrolling on phones) and no toolbar clutter
+CHART_CONFIG = {"displayModeBar": False, "scrollZoom": False}
 
 # One of these pops up each time you click Surprise me
 TOAST_LINES = [
@@ -159,6 +162,7 @@ df = load_data()
 title_col, blossom_col = st.columns([8, 1])
 title_col.title("What should I watch tonight?")
 title_col.caption("Tell me your mood. I'll find your next obsession.")
+title_col.caption("Your filters live in the sidebar. On a phone, tap the » arrow at the top left.")
 blossom_col.image(BLOSSOMS_SVG, width=90)
 
 # ---------- Sidebar filters ----------
@@ -329,12 +333,16 @@ else:
         opacity=0.7,
     )
     fig1.update_traces(marker=dict(size=9, line=dict(width=0.8, color="rgba(43,43,46,0.35)")))
-    fig1.update_layout(xaxis_title="Popularity (members, log scale)", yaxis_title="Score")
+    fig1.update_layout( xaxis_title="Popularity (members, log scale)",
+        yaxis_title="Score",
+        dragmode=False,
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0, title_text=""),
+        margin=dict(l=10, r=10, t=30, b=10),)
     fig1.update_xaxes(
         tickvals=[5000, 10000, 20000, 50000, 100000, 200000, 500000, 1000000, 2000000],
         ticktext=["5k", "10k", "20k", "50k", "100k", "200k", "500k", "1M", "2M"],
     )
-    st.plotly_chart(fig1)
+    st.plotly_chart(fig1, config=CHART_CONFIG)
 
 # ---------- Genre bubble chart ----------
 st.subheader("Genre showdown: the big, the beloved, and the both")
@@ -405,5 +413,8 @@ else:
         textfont=dict(color="#2E2229"),
                 marker=dict(color="#F2A1B6", opacity=0.9, line=dict(color="#C94F78", width=1.5)),
     )
-    fig2.update_layout(xaxis_title="Number of shows", yaxis_title="Average score")
-    st.plotly_chart(fig2)
+    fig2.update_layout(xaxis_title="Number of shows",
+        yaxis_title="Average score",
+        dragmode=False,
+        margin=dict(l=10, r=10, t=30, b=10),)
+    st.plotly_chart(fig2, config=CHART_CONFIG)
